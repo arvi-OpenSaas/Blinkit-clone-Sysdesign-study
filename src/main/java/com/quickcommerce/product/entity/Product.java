@@ -2,7 +2,9 @@ package com.quickcommerce.product.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -12,6 +14,8 @@ import java.time.Instant;
 @NoArgsConstructor   // public Employee() {}
 @AllArgsConstructor
 @Entity
+@Getter
+@Setter
 @Table(name = "products")
 public class Product {
 
