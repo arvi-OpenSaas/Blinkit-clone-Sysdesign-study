@@ -3,6 +3,7 @@ package com.quickcommerce.product.service;
 import com.quickcommerce.product.dto.CreateProductRequest;
 import com.quickcommerce.product.dto.ProductResponse;
 import com.quickcommerce.product.entity.Product;
+import com.quickcommerce.product.exception.ProductNotFoundException;
 import com.quickcommerce.product.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -32,14 +33,14 @@ public class ProductService {
 
     public ProductResponse getProductById(Long productId){
 
-        Product product = productRepository.findById(productId).orElseThrow(() -> new RuntimeException("Product not found with id: " + productId));
+        Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
         return toProductResponse(product);
     }
 
     public Slice<ProductResponse> getActiveProducts(int page, int size){
 
         if(size <= 0 || page < 0) {
-            throw new IllegalArgumentException("Page must be non-negative and size must be positive");
+            throw new RuntimeException("Page must be non-negative and size must be positive");
         }
 
         int effectiveSize = Math.min(size, MAX_PAGE_SIZE);
