@@ -1,5 +1,6 @@
 package com.quickcommerce.product.service;
 
+import com.quickcommerce.common.exception.InvalidPaginationException;
 import com.quickcommerce.product.dto.CreateProductRequest;
 import com.quickcommerce.product.dto.ProductResponse;
 import com.quickcommerce.product.entity.Product;
@@ -40,7 +41,7 @@ public class ProductService {
     public Slice<ProductResponse> getActiveProducts(int page, int size){
 
         if(size <= 0 || page < 0) {
-            throw new RuntimeException("Page must be non-negative and size must be positive");
+            throw new InvalidPaginationException(page,size);
         }
 
         int effectiveSize = Math.min(size, MAX_PAGE_SIZE);
