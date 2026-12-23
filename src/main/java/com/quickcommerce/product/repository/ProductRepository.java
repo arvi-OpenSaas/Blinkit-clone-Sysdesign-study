@@ -11,5 +11,5 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Slice<Product> findByIsActiveTrue(Pageable pageable);
 
-    Slice<Product> findByCategoryandIsActiveTrue(String Category, Pageable pageable);
+    Slice<Product> findByCategoryAndIsActiveTrue(String Category, Pageable pageable);
 }
