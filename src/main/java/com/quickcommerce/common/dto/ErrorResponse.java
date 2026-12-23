@@ -1,5 +1,6 @@
 package com.quickcommerce.common.dto;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -9,6 +10,13 @@ import java.util.List;
 import java.util.Map;
 
 @Getter
+@JsonPropertyOrder({
+        "status",
+        "errorCode",
+        "message",
+        "timestamp",
+        "fieldErrors"
+})
 public class ErrorResponse {
 
     private final int status;
