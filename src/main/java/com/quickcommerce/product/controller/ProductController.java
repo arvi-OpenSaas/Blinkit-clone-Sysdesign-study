@@ -1,5 +1,7 @@
 package com.quickcommerce.product.controller;
 
+import com.quickcommerce.common.dto.CursorPaginatedResponse;
+import com.quickcommerce.common.dto.PaginatedResponse;
 import com.quickcommerce.product.dto.CreateProductRequest;
 import com.quickcommerce.product.dto.ProductResponse;
 import com.quickcommerce.product.service.ProductService;
@@ -32,10 +34,12 @@ public class ProductController {
     }
 
     @GetMapping
-    public ResponseEntity<Slice<ProductResponse>> getActiveProducts(
+    public ResponseEntity<PaginatedResponse<ProductResponse>> getActiveProducts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size){
-        Slice<ProductResponse> response = productService.getActiveProducts(page,size);
+        PaginatedResponse<ProductResponse> response = productService.getActiveProducts(page,size);
         return ResponseEntity.ok(response);
     }
+
+
 }
