@@ -1,5 +1,8 @@
 package com.quickcommerce.product.service;
 
+import com.quickcommerce.common.dto.CursorPaginatedResponse;
+import com.quickcommerce.common.dto.PaginatedResponse;
+import com.quickcommerce.common.exception.InvalidCursorPaginationException;
 import com.quickcommerce.common.exception.InvalidPaginationException;
 import com.quickcommerce.product.dto.CreateProductRequest;
 import com.quickcommerce.product.dto.ProductResponse;
@@ -38,7 +41,7 @@ public class ProductService {
         return toProductResponse(product);
     }
 
-    public Slice<ProductResponse> getActiveProducts(int page, int size){
+    public PaginatedResponse<ProductResponse> getActiveProducts(int page, int size){
 
         if(size <= 0 || page < 0) {
             throw new InvalidPaginationException(page,size);
@@ -48,7 +51,24 @@ public class ProductService {
 
         Pageable pageable = PageRequest.of(page, effectiveSize, Sort.by("productId"));
         Slice<Product> products = productRepository.findByIsActiveTrue(pageable);
-        return products.map(this::toProductResponse);
+        Slice<ProductResponse> productResponse = products.map(this::toProductResponse);
+        return PaginatedResponse.from(productResponse);
+    }
+
+    public CursorPaginatedResponse<ProductResponse> getActiveProductsByCursor(
+            Long cursor, int size) {
+
+        if(cursor ==null || size <= 0 || cursor < 0) {
+            throw new InvalidCursorPaginationException(cursor,size);
+        }
+
+        int effectiveSize = Math.min(size, MAX_PAGE_SIZE);
+
+        Pageable pageable = PageRequest.of(0,effectiveSize,Sort.by("productId"));
+        Slice<Product> products = productRepository.findByIsActiveTrueAndProductIdGreaterThan(cursor,pageable);
+        Slice<ProductResponse> productResponse = products.map(this::toProductResponse);
+        return CursorPaginatedResponse.from(productResponse,ProductResponse::getProductId);
+
     }
 
     private ProductResponse toProductResponse(Product product) {
