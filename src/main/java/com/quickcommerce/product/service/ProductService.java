@@ -5,16 +5,20 @@ import com.quickcommerce.common.dto.PaginatedResponse;
 import com.quickcommerce.common.exception.InvalidCursorPaginationException;
 import com.quickcommerce.common.exception.InvalidPaginationException;
 import com.quickcommerce.product.dto.CreateProductRequest;
+import com.quickcommerce.product.dto.ProductChangeRequest;
 import com.quickcommerce.product.dto.ProductResponse;
 import com.quickcommerce.product.entity.Product;
 import com.quickcommerce.product.exception.ProductNotFoundException;
 import com.quickcommerce.product.repository.ProductRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -71,16 +75,37 @@ public class ProductService {
 
     }
 
+    @Transactional
+    public ProductResponse updateProduct(Long productId, ProductChangeRequest productChangeRequest){
+        Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
+
+        if(productChangeRequest.getProductName() != null){
+            product.setProductName(productChangeRequest.getProductName());
+        }
+
+        if(productChangeRequest.getDescription() != null){
+            product.setDescription(productChangeRequest.getDescription());
+        }
+
+        if(productChangeRequest.getCategory() != null){
+            product.setCategory(productChangeRequest.getCategory());
+        }
+
+        if(productChangeRequest.getPrice() != null){
+            product.setPrice(productChangeRequest.getPrice());
+        }
+
+        return toProductResponse(product);
+    }
+
     private ProductResponse toProductResponse(Product product) {
 
-        ProductResponse response = new ProductResponse(
+        return new ProductResponse(
                 product.getProductId(),
                 product.getProductName(),
                 product.getDescription(),
                 product.getCategory(),
                 product.getPrice()
         );
-
-        return response;
     }
 }

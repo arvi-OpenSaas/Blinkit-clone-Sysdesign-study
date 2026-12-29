@@ -3,6 +3,7 @@ package com.quickcommerce.product.controller;
 import com.quickcommerce.common.dto.CursorPaginatedResponse;
 import com.quickcommerce.common.dto.PaginatedResponse;
 import com.quickcommerce.product.dto.CreateProductRequest;
+import com.quickcommerce.product.dto.ProductChangeRequest;
 import com.quickcommerce.product.dto.ProductResponse;
 import com.quickcommerce.product.service.ProductService;
 import jakarta.validation.Valid;
@@ -28,7 +29,7 @@ public class ProductController {
     }
 
     @GetMapping("/{productId}")
-    public ResponseEntity<ProductResponse> getProductById(@Valid @PathVariable("productId") Long productId){
+    public ResponseEntity<ProductResponse> getProductById(@PathVariable("productId") Long productId){
         ProductResponse response = productService.getProductById(productId);
         return ResponseEntity.ok(response);
     }
@@ -38,6 +39,12 @@ public class ProductController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size){
         PaginatedResponse<ProductResponse> response = productService.getActiveProducts(page,size);
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{productId}")
+    public ResponseEntity<ProductResponse> updateProduct(@PathVariable("productId") Long productId, @Valid @RequestBody ProductChangeRequest request){
+        ProductResponse response = productService.updateProduct(productId,request);
         return ResponseEntity.ok(response);
     }
 
