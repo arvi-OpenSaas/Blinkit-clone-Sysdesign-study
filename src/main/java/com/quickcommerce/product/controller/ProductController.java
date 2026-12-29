@@ -48,5 +48,11 @@ public class ProductController {
         return ResponseEntity.ok(response);
     }
 
+    @DeleteMapping("/{productId}")
+    public ResponseEntity<Void> DeactivateProducts(@PathVariable("productId") Long productId){
+        productService.deactivateProduct(productId);
+        return ResponseEntity.noContent().build();
+    }
+
 
 }

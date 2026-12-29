@@ -98,6 +98,13 @@ public class ProductService {
         return toProductResponse(product);
     }
 
+    @Transactional
+    public void deactivateProduct(Long productId) {
+
+        Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
+        product.setIsActive(false);
+    }
+
     private ProductResponse toProductResponse(Product product) {
 
         return new ProductResponse(
