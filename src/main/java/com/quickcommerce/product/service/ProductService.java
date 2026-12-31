@@ -18,7 +18,6 @@ import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -41,7 +40,7 @@ public class ProductService {
 
     public ProductResponse getProductById(Long productId){
 
-        Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
+        Product product = productRepository.findByIsActiveTrueAndProductId(productId).orElseThrow(() -> new ProductNotFoundException(productId));
         return toProductResponse(product);
     }
 
@@ -116,3 +115,4 @@ public class ProductService {
         );
     }
 }
+
