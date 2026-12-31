@@ -1,17 +1,23 @@
 package com.quickcommerce.product.service;
 
+import com.quickcommerce.common.dto.CursorPaginatedResponse;
+import com.quickcommerce.common.dto.PaginatedResponse;
+import com.quickcommerce.common.exception.InvalidCursorPaginationException;
 import com.quickcommerce.common.exception.InvalidPaginationException;
 import com.quickcommerce.product.dto.CreateProductRequest;
+import com.quickcommerce.product.dto.ProductChangeRequest;
 import com.quickcommerce.product.dto.ProductResponse;
 import com.quickcommerce.product.entity.Product;
 import com.quickcommerce.product.exception.ProductNotFoundException;
 import com.quickcommerce.product.repository.ProductRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+
 
 @Service
 @RequiredArgsConstructor
@@ -34,11 +40,11 @@ public class ProductService {
 
     public ProductResponse getProductById(Long productId){
 
-        Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
+        Product product = productRepository.findByIsActiveTrueAndProductId(productId).orElseThrow(() -> new ProductNotFoundException(productId));
         return toProductResponse(product);
     }
 
-    public Slice<ProductResponse> getActiveProducts(int page, int size){
+    public PaginatedResponse<ProductResponse> getActiveProducts(int page, int size){
 
         if(size <= 0 || page < 0) {
             throw new InvalidPaginationException(page,size);
@@ -48,19 +54,65 @@ public class ProductService {
 
         Pageable pageable = PageRequest.of(page, effectiveSize, Sort.by("productId"));
         Slice<Product> products = productRepository.findByIsActiveTrue(pageable);
-        return products.map(this::toProductResponse);
+        Slice<ProductResponse> productResponse = products.map(this::toProductResponse);
+        return PaginatedResponse.from(productResponse);
+    }
+
+    public CursorPaginatedResponse<ProductResponse> getActiveProductsByCursor(
+            Long cursor, int size) {
+
+        if(cursor ==null || size <= 0 || cursor < 0) {
+            throw new InvalidCursorPaginationException(cursor,size);
+        }
+
+        int effectiveSize = Math.min(size, MAX_PAGE_SIZE);
+
+        Pageable pageable = PageRequest.of(0,effectiveSize,Sort.by("productId"));
+        Slice<Product> products = productRepository.findByIsActiveTrueAndProductIdGreaterThan(cursor,pageable);
+        Slice<ProductResponse> productResponse = products.map(this::toProductResponse);
+        return CursorPaginatedResponse.from(productResponse,ProductResponse::getProductId);
+
+    }
+
+    @Transactional
+    public ProductResponse updateProduct(Long productId, ProductChangeRequest productChangeRequest){
+        Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
+
+        if(productChangeRequest.getProductName() != null){
+            product.setProductName(productChangeRequest.getProductName());
+        }
+
+        if(productChangeRequest.getDescription() != null){
+            product.setDescription(productChangeRequest.getDescription());
+        }
+
+        if(productChangeRequest.getCategory() != null){
+            product.setCategory(productChangeRequest.getCategory());
+        }
+
+        if(productChangeRequest.getPrice() != null){
+            product.setPrice(productChangeRequest.getPrice());
+        }
+
+        return toProductResponse(product);
+    }
+
+    @Transactional
+    public void deactivateProduct(Long productId) {
+
+        Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
+        product.setIsActive(false);
     }
 
     private ProductResponse toProductResponse(Product product) {
 
-        ProductResponse response = new ProductResponse(
+        return new ProductResponse(
                 product.getProductId(),
                 product.getProductName(),
                 product.getDescription(),
                 product.getCategory(),
                 product.getPrice()
         );
-
-        return response;
     }
 }
+
